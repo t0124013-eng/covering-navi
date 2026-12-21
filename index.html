@@ -27,6 +27,7 @@ dialog::backdrop{background:#0b1838b8}
 <style>
 #intro{position:fixed;inset:0;z-index:9;width:100%;height:100%;background:#14295a;transition:opacity .4s;touch-action:none}
 #top h1{font-size:clamp(24px,2.9vw,38px);white-space:nowrap}#help-o{white-space:nowrap}
+#lv-t{font-size:14px;color:var(--sub);margin-top:-4px}
 #top h2{font-size:18px;font-weight:800}
 .lv{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.lv button{font-size:14px;padding:0}
 #tpos{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px}
@@ -39,7 +40,7 @@ dialog::backdrop{background:#0b1838b8}
 </style>
 <section id="top" class="view">
 <div class="tl"><div class="bar"><h1>カバーリングナビ</h1><button id="help-o" data-lo="つかい方">使い方</button></div>
-<div class="lv" role="group" aria-label="学年"><button id="lv-0">1〜3年生</button><button id="lv-1">4〜6年生</button><button id="lv-2">中学生</button><button id="lv-3">高校生</button></div></div>
+<div class="lv" role="group" aria-label="学年"><button id="lv-0">1〜3年生</button><button id="lv-1">4〜6年生</button><button id="lv-2">中学生</button><button id="lv-3">高校生</button></div><p id="lv-t" data-lo="学年を えらぶと、かん字の りょうと ことばが かわるよ。">学年を選ぶと、漢字の量と言葉づかいが変わります。</p></div>
 <div class="tr"><h2 data-lo="おぼえたい ポジションを えらぼう">覚えたいポジションを選ぼう</h2><div id="tpos"></div>
 <button id="go-free" data-lo="みんなの うごきを じゆうに 見る">全員の動きを自由に見る</button></div>
 </section>
@@ -110,6 +111,7 @@ dialog::backdrop{background:#0b1838b8}
 #help ol{margin:0;padding-left:1.4em;display:grid;gap:6px}#note{font-size:14px;color:var(--sub);margin-top:12px}
 </style>
 <dialog id="help" class="card" aria-labelledby="h-t"><h2 id="h-t" data-lo="つかい方">使い方</h2><ol>
+<li data-lo="学年を えらぶ。1〜3年生は ひらがなが 多く、上の 学年ほど かん字と やきゅうの ことばが ふえる">学年を選ぶ。1〜3年生はひらがなが多く、学年が上がるほど漢字と野球用語が増える</li>
 <li data-lo="おぼえたい ポジションを えらぶ">覚えたいポジションを選ぶ</li>
 <li data-lo="「見て おぼえる」で、ボールと みんなの うごきを 見る">「見て覚える」で、打球と全員の動きを見る。順番・状況を選ぶ・ランダムの3通り</li>
 <li data-lo="「クイズ」で、ボールを 見てから、うごく ばしょを タッチする">「クイズ」で、打球を見てから動く場所をタップする</li>
@@ -297,10 +299,12 @@ const bt=(id,l,p)=>`<button id="${id}" aria-pressed="${p}">${l}</button>`;
 function hitText(){return TX(...({bt:['バント','バント'],lf:['レフトの前へヒット','レフトの 前へ ヒット'],cf:['センターの前へヒット','センターの 前へ ヒット'],rf:['ライトの前へヒット','ライトの 前へ ヒット'],lc:['左中間へ長打','左の おくへ 大きな ヒット'],rc:['右中間へ長打','右の おくへ 大きな ヒット']}[st.h]||[sc.name+'ゴロ',sc.name+'へ ゴロ']))}
 function sit(){const b=(x,y,k)=>`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="3" transform="rotate(45 ${x} ${y})" fill="${st.r==k&&k?'#d4202f':'#fff'}" stroke="${st.r==k&&k?'#d4202f':'#14295a'}" stroke-width="4"/>`;
  return`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 82L80 52L50 22L20 52Z" fill="none" stroke="#bccbe2" stroke-width="5"/>${b(80,52,1)}${b(50,22,2)}${b(20,52,3)}<path d="M41 74h18v9l-9 9l-9 -9z" fill="#14295a"/></svg><p>${st.r?`<em>${TX('ランナー','ランナーは ')}${run_(st.r)}</em>`:TX('ランナーなし','ランナーは いない')}<br>${hitText()}</p>`}
+// ほめ言葉は役割に合わせる：打球をとる人・送球を受ける人・カバーの人
+function praise(){const p=sc.P[st.me];return p.role=='ball'?'ナイスキャッチ！ ':sc.chain.includes(st.me)?'ナイスプレー！ ':'ナイスカバー！ '}
 function goal(){
  const my=sc.P[st.me]?.text+'。';let g=shown?sc.goal:TX('「再生」を押すと動きます。','「スタート」を おすと うごくよ。');
  if(st.quiz&&!st.ans)g=TX('どこへ動く？ 動く場所をタップしよう。','どこへ うごく？ うごく ばしょを タッチしよう。','どこへ動く？ 動く場所をタップ。');
- else if(st.quiz){const d=D(st.ans,sc.P[st.me].path.at(-1));g=(d<=lv().ok?TX('ナイスカバー！ ','ナイスカバー！ '):TX('おしい、あと','おしい、あと ','ずれは約')+Math.round(d*lv().m)+TX('m','メートル')+'。 ')+my}
+ else if(st.quiz){const d=D(st.ans,sc.P[st.me].path.at(-1));g=(d<=lv().ok?praise():TX('おしい、あと','おしい、あと ','ずれは約')+Math.round(d*lv().m)+TX('m','メートル')+'。 ')+my}
  else if(st.run)g=my;
  $('sit').innerHTML=sit();$('goal').textContent=g;
 }
@@ -508,6 +512,7 @@ function route(){let v=location.hash.slice(1);if(v=='run'&&!st.run)v='course';if
  if(v=='top')topView();else if(v=='course')course();else load();scrollTo(0,0)}
 addEventListener('hashchange',route);
 hot?.ready?hot.ready(boot):boot(hot?.data);
+window.__praise=()=>[[5,'g5',0],[3,'g5',0],[4,'g6',1],[6,'lf',1],[9,'g5',0],[1,'g6',0],[5,'g6',0],[2,'bt',0]].map(([m,h,r])=>{st.me=m;st.h=h;st.r=r;sc=build(h,r);return m+h+r+' '+praise()+sc.P[m].text});
 window.__fit=()=>{const o=[];for(let m=1;m<10;m++)for(const r of[0,1,2]){st.me=m;st.r=r;st.h='lf';sc=build('lf',r);size();const b=boxes(),bad=tags.some((q,i)=>tags.some((z,j)=>j>i&&Math.abs(q[0]-z[0])<(q[2]+z[2])/2&&Math.abs(q[1]-z[1])<28))||b.some(q=>!q||q[0]<0||q[2]>W||q[1]<50||q[3]>H);o.push([m,r,(cam.f/W).toFixed(2),bad?'NG':''].join())}return o};
 window.__check=()=>Object.keys(S).flatMap(h=>[0,1,2].map(r=>{const s=build(h,r),e=[];const ks=Object.keys(s.P);if(ks.length!=9)e.push('n');for(const a of ks){const p=s.P[a].path.at(-1);if(p.some(isNaN)||Math.abs(p[0])>32||p[1]<-10||p[1]>67)e.push('範囲'+a+p);for(const b of ks)if(a<b&&D(p,s.P[b].path.at(-1))<4)e.push('重なり'+a+b)}if(s.P[s.chain[0]].role!='ball')e.push('chain');s.chain.slice(1).forEach(c=>{if(!['base','cut'].includes(s.P[c].role))e.push('受け手'+c)});return h+r+' '+s.T.toFixed(1)+' '+e.join()}));
 }
