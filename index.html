@@ -67,6 +67,12 @@ dialog::backdrop{background:#0b1838b8}
 .dock{padding:8px 14px 12px;display:grid;gap:7px;background:#fff}
 .sit{display:flex;align-items:center;gap:12px}.sit svg{flex:none;width:62px;height:62px}.sit p{font-size:20px;font-weight:800;line-height:1.25}.sit em{font-style:normal;color:var(--red)}
 #goal{min-height:70px;font-size:16px;font-weight:700}
+#goal .jd{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:800;line-height:1.3;margin-bottom:3px}
+#goal .jd i{font-style:normal;flex:none;padding:1px 12px;border-radius:9px;background:var(--navy);color:#fff}#goal .ng i{background:var(--red)}#goal .jd span{font-size:17px}
+#app.quizon #goal{min-height:100px}
+#mn{position:relative}#big{position:absolute;inset:0 0 auto;pointer-events:none;display:grid;place-items:center;opacity:0;font-weight:800;font-size:44px;text-align:center;line-height:1.1}
+#big.go{animation:big 1.5s ease-out}#big svg{width:130px;height:130px;display:block;margin:auto}#big b{display:inline-block;background:#fff;border-radius:16px;padding:6px 22px;margin-top:4px}
+@keyframes big{0%{opacity:0;transform:scale(.5)}15%{opacity:1;transform:scale(1.08)}25%,70%{opacity:1;transform:scale(1)}100%{opacity:0}}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.five{grid-template-columns:repeat(5,minmax(0,1fr))}
 .opts button{font-size:13px;padding:0;min-height:40px;line-height:1.15;border-width:1.5px}.pick{display:grid;gap:4px}
 .ctl{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px;align-items:center}.ctl button{font-size:14px;padding:0 10px}
@@ -86,7 +92,7 @@ dialog::backdrop{background:#0b1838b8}
 </style>
 <div id="app" class="view" hidden>
 <div class="bar"><h1 id="ah"></h1><button id="home"></button></div>
-<div id="mn"><svg id="svg" viewBox="-340 -690 680 800" role="img" aria-label="守備の動きを示すグラウンド図"></svg>
+<div id="mn"><svg id="svg" viewBox="-340 -690 680 800" role="img" aria-label="守備の動きを示すグラウンド図"></svg><div id="big" aria-hidden="true"></div>
 <div class="dock"><div class="sit" id="sit"></div><div id="goal" aria-live="polite"></div>
 <div class="pick" id="pick" aria-label="状況を選ぶ"><div class="opts" id="runs"></div><div class="opts five" id="gr"></div><div class="opts five" id="hi"></div></div>
 <div class="ctl"><button id="scene" data-lo="けしき">景色</button><button id="side-o" data-lo="みんな">全員</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置"><button id="speed"></button></div>
@@ -262,21 +268,21 @@ const BALL='<g id="ball"><circle r="17" fill="#fff" stroke="#14295a" stroke-widt
 // 走る選手のマーク。a と b の2つの足を入れかえて走って見せる
 function runner(i){const L=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,
  A='M0 4L13 13L8 27M0 4L-9 17L-22 17',B='M0 4L4 17L-3 28M0 4L-3 17L-14 24',arm='M3 -13L14 -5L22 -12M3 -13L-9 -8L-14 2',body='M4 -14L0 3';
- const all=(leg,k)=>`<g class="${k}">${L(leg+arm+body,'#fff',17)}${L(leg,'#2b1b13',7)}${L(arm,'#ffb98a',6)}${L(body,'#e0142c',13)}</g>`;
+ const all=(leg,k)=>`<g class="${k}">${L(leg+arm+body,'#fff',17)}${L(leg,'#2b1b13',7)}${L(arm,'#ffb98a',6)}${L(body,i?'#e0142c':'#75819a',13)}</g>`;
  // 札は、2塁は横、1塁は下、バッターは左に置いて重なりを避ける
  const [x,y,w]=!i?[-122,6,128]:st.r==2?[112,-16,150]:[0,76,150];
- return`<g id="r${i}"><g class="fig"><ellipse cy="29" rx="19" ry="5" fill="#0005"/>${all(A,'a')}${all(B,'b')}<circle cx="8" cy="-27" r="13" fill="#fff"/><circle cx="8" cy="-27" r="9.5" fill="#ffb98a"/><path d="M-2 -27a10 10 0 0 1 20 0h5v3h-25z" fill="#d4202f"/></g><g class="tag" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-21" width="${w}" height="42" rx="21" fill="${i?'#d4202f':'#fff'}" stroke="${i?'#fff':'#d4202f'}" stroke-width="4"/><text y="1" font-size="${i?31:27}" fill="${i?'#fff':'#d4202f'}">${i?'ランナー':'バッター'}</text></g></g>`}
+ return`<g id="r${i}" data-tag="translate(${x} ${y})"><g class="fig"><ellipse cy="29" rx="19" ry="5" fill="#0005"/>${all(A,'a')}${all(B,'b')}<circle cx="8" cy="-27" r="13" fill="#fff"/><circle cx="8" cy="-27" r="9.5" fill="#ffb98a"/><path d="M-2 -27a10 10 0 0 1 20 0h5v3h-25z" fill="${i?'#d4202f':'#3d4a66'}"/></g><g class="tag" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-21" width="${w}" height="42" rx="21" fill="${i?'#d4202f':'#fff'}" stroke="${i?'#fff':'#3d4a66'}" stroke-width="4"/><text y="1" font-size="${i?31:27}" fill="${i?'#fff':'#3d4a66'}">${i?'ランナー':'バッター'}</text></g></g>`}
 function show(){if(!shown){shown=true;if(st.run&&!st.quiz)mark(st.h+st.r,1);draw();goal()}}
 function draw(){
  const q=st.quiz&&!st.ans,reveal=st.quiz?!!st.ans:shown,vis=n=>reveal||(!st.quiz&&st.me==n),line=(ps,c,w,x='')=>`<path d="M${ps.map(s2).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`,NV='#14295a';
- let g=ground+line([BASE.H,sc.X],'#fff',6,'stroke-dasharray="2 12"');
+ let mk='',g=ground+line([BASE.H,sc.X],'#fff',6,'stroke-dasharray="2 12"');
  if(st.r&&!reveal){const[x,y]=xy(BASE[st.r]);g+=`<circle cx="${x}" cy="${y}" r="34" fill="#d4202f55" stroke="#d4202f" stroke-width="6"/>`}
  if(reveal){for(const l of sc.legs)g+=line([l.a,l.b],'#fff',6,'stroke-dasharray="16 12"')}
  for(const n in sc.P)if(vis(n)){const p=sc.P[n],me=st.me==n,e=xy(p.path.at(-1));g+=`<g opacity="${st.me&&!me?.4:1}">${me?line(p.path,'#fff',17):''}${line(p.path,NV,me?10:5)}<circle cx="${e[0]}" cy="${e[1]}" r="31" fill="${me?'#ffffff66':'none'}" stroke="${NV}" stroke-width="${me?7:4}"/></g>`}
- if(st.ans){const c=xy(sc.P[st.me].path.at(-1)),[x,y]=xy(st.ans);g+=`<circle cx="${c[0]}" cy="${c[1]}" r="${lv().ok*10}" fill="#ffffff40" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/><path d="M${x-15} ${y-15}l30 30M${x+15} ${y-15}l-30 30" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M${x-15} ${y-15}l30 30M${x+15} ${y-15}l-30 30" stroke="#d4202f" stroke-width="8" stroke-linecap="round"/>`}
+ if(st.ans){const c=xy(sc.P[st.me].path.at(-1)),[x,y]=xy(st.ans);g+=`<circle cx="${c[0]}" cy="${c[1]}" r="${lv().ok*10}" fill="#ffffff40" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>`;const m=D(st.ans,sc.P[st.me].path.at(-1))<=lv().ok?`<circle cx="${x}" cy="${y}" r="17"`:`<path d="M${x-15} ${y-15}l30 30M${x+15} ${y-15}l-30 30"`,z='fill="none" stroke-linecap="round"/>';mk=`${m} stroke="#fff" stroke-width="17" ${z}${m} stroke="${m[1]=='c'?NV:'#d4202f'}" stroke-width="8" ${z}`}
  for(const n in sc.P){const me=st.me==n;g+=`<g id="p${n}" class="pl" data-n="${n}" opacity="${st.me&&!me?.75:1}"><circle r="36" fill="transparent"/><circle r="${me?32:26}" fill="${me?NV:'#fff'}" stroke="${me?'#fff':NV}" stroke-width="${me?6:4}"/><text font-size="${me?34:28}" fill="${me?'#fff':NV}">${kk(n)}</text>${me&&!reveal?`<g transform="translate(0 56)"><rect x="-44" y="-18" width="88" height="36" rx="18" fill="${NV}" stroke="#fff" stroke-width="3"/><text font-size="26" fill="#fff">${TX('きみ','きみ','自分')}</text></g>`:''}</g>`}
  sc.R.forEach((_,i)=>g+=runner(i));
- $('svg').innerHTML=g+BALL;place();
+ $('svg').innerHTML=g+mk+BALL;place();
 }
 function place(){
  const set=(id,p,s=1)=>{const[x,y]=xy(p);$(id).setAttribute('transform',`translate(${x} ${y}) scale(${s})`)};
@@ -284,7 +290,7 @@ function place(){
  for(const n in sc.P)set('p'+n,at(n));
  sc.R.forEach((r,i)=>{const d=Math.max(0,t-.3)*5.4,g=$('r'+i),go=d>0&&d<len(r.ps),f=go&&Math.floor(t*7)%2;const p=lerpPath(r.ps,d),L=len(r.ps),a=lerpPath(r.ps,Math.min(d+.2,L)),z=lerpPath(r.ps,Math.max(0,Math.min(d,L-.2))),dir=r.ps.length<2?-1:(a[0]-z[0])<0?-1:1;set('r'+i,p);
   g.querySelector('.fig').setAttribute('transform',`scale(${dir*1.55} 1.55)`);
-  g.querySelector('.a').style.display=f?'none':'';g.querySelector('.b').style.display=f?'':'none';g.querySelector('.tag').style.display=t>.3?'none':''});
+  g.querySelector('.a').style.display=f?'none':'';g.querySelector('.b').style.display=f?'':'none';if(d>0&&L>0){const y=xy(p)[1];g.querySelector('.tag').setAttribute('transform',`translate(0 ${y>-60||y<-250?-88:76})`)}else g.querySelector('.tag').setAttribute('transform',g.dataset.tag)});
  let b,z=1;const near=n=>{const p=at(n);return[p[0]+3.2,p[1]-2.6]};
  if(t<sc.bt){b=mix(BASE.H,sc.X,1-(1-t/sc.bt)**1.5);if(!sc.gnd)z=1+.7*Math.sin(Math.PI*t/sc.bt)}
  else{b=near(sc.chain[0]);sc.legs.forEach((l,i)=>{if(t>=l.e)b=near(sc.chain[i+1]);else if(t>=l.s){const f=(t-l.s)/(l.e-l.s);b=mix(l.a,l.b,f);z=1+.4*Math.sin(Math.PI*f)}})}
@@ -301,12 +307,14 @@ function sit(){const b=(x,y,k)=>`<rect x="${x-11}" y="${y-11}" width="22" height
  return`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 82L80 52L50 22L20 52Z" fill="none" stroke="#bccbe2" stroke-width="5"/>${b(80,52,1)}${b(50,22,2)}${b(20,52,3)}<path d="M41 74h18v9l-9 9l-9 -9z" fill="#14295a"/></svg><p>${st.r?`<em>${TX('ランナー','ランナーは ')}${run_(st.r)}</em>`:TX('ランナーなし','ランナーは いない')}<br>${hitText()}</p>`}
 // ほめ言葉は役割に合わせる：打球をとる人・送球を受ける人・カバーの人
 function praise(){const p=sc.P[st.me];return p.role=='ball'?'ナイスキャッチ！ ':sc.chain.includes(st.me)?'ナイスプレー！ ':'ナイスカバー！ '}
+const miss=d=>d<lv().ok*2?'おしい！':TX('ざんねん！','ざんねん！','不正解');
 function goal(){
- const my=sc.P[st.me]?.text+'。';let g=shown?sc.goal:TX('「再生」を押すと動きます。','「スタート」を おすと うごくよ。');
+ const my=sc.P[st.me]?.text+'。';let jd='',g=shown?sc.goal:TX('「再生」を押すと動きます。','「スタート」を おすと うごくよ。');
  if(st.quiz&&!st.ans)g=TX('どこへ動く？ 動く場所をタップしよう。','どこへ うごく？ うごく ばしょを タッチしよう。','どこへ動く？ 動く場所をタップ。');
- else if(st.quiz){const d=D(st.ans,sc.P[st.me].path.at(-1));g=(d<=lv().ok?praise():TX('おしい、あと','おしい、あと ','ずれは約')+Math.round(d*lv().m)+TX('m','メートル')+'。 ')+my}
+ else if(st.quiz){const d=D(st.ans,sc.P[st.me].path.at(-1)),ok=d<=lv().ok;
+  jd=ok?`<div class="jd"><i>◯ ${TX('正解！','せいかい！')}</i><span>${praise()}</span></div>`:`<div class="jd ng"><i>✕ ${miss(d)}</i><span>${TX('あと約','あと ','ずれは約')}${Math.round(d*lv().m)}${TX('m','メートル')}</span></div>`;g=(ok?'':TX('正しい動き：','せいかいは、'))+my}
  else if(st.run)g=my;
- $('sit').innerHTML=sit();$('goal').textContent=g;
+ $('sit').innerHTML=sit();$('goal').innerHTML=jd+g;$('app').classList.toggle('quizon',st.quiz);
 }
 function ui(){
  $('runs').innerHTML=RUN.map((x,i)=>bt('run-'+i,'ランナー'+run_(i),st.r==i)).join('');
@@ -349,7 +357,7 @@ function fig(p,o){
  const c=toCam(p);if(c[1]<1)return;const[x,y]=scr([c[0],c[1],0]),k=cam.f/c[1],L=(w,col,...pt)=>{cx.lineWidth=w*k;cx.strokeStyle=col;cx.beginPath();pt.forEach(q=>cx.lineTo(x+q[0]*k,y-q[1]*k));cx.stroke()},O=(a,b,r,col,s=0,e=7)=>{cx.fillStyle=col;cx.beginPath();cx.arc(x+a*k,y-b*k,r*k,s,e);cx.fill()};
  if(x<-200||x>W+200)return;cx.lineCap=cx.lineJoin='round';
  cx.fillStyle='#0004';cx.beginPath();cx.ellipse(x+.12*k,y,.42*k,Math.max(1,.1*k),0,0,7);cx.fill();
- const sh=o.foe?'#d4202f':'#1d3b7e',dk=o.foe?'#8f1420':'#14295a',sk='#f0c39c',low=o.pose=='ready'?.1:0;
+ const sh=o.alt?'#75819a':o.foe?'#d4202f':'#1d3b7e',dk=o.alt?'#3d4a66':o.foe?'#8f1420':'#14295a',sk='#f0c39c',low=o.pose=='ready'?.1:0;
  if(o.pose=='go'){ // 走る向きに体を向けたランナー
   const d=o.dir,g=Math.sin(o.ph||.9);for(const e of[-1,1]){const v=g*e;L(.17,'#f4f1ec',[0,.68],[d*(.1+v*.22),.4],[d*(-.06+v*.36),.14+Math.max(0,-v)*.2]);L(.12,'#1c1c1c',[d*(-.06+v*.36),.06+Math.max(0,-v)*.2],[d*(.08+v*.36),.06+Math.max(0,-v)*.2])}
   L(.34,sh,[0,.74],[d*.13,1.02]);for(const e of[-1,1]){const v=-g*e;L(.11,sh,[d*.13,1],[d*(.1+v*.24),.84]);L(.09,sk,[d*(.1+v*.24),.84],[d*(.24+v*.28),.92+v*.08])}
@@ -364,7 +372,7 @@ function fig(p,o){
  if(o.back)L(.05,dk,[-.15,1.3-low],[.15,1.3-low]);else{L(.055,dk,[-.17,1.3-low],[.17,1.3-low]);if(k>45){O(-.055,1.24-low,.018,'#2b1b13');O(.055,1.24-low,.018,'#2b1b13')}}
  if(o.no&&k>45){cx.fillStyle='#fff';cx.font=`800 ${.26*k}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(o.no,x,y-(.88-low)*k)}
  }
- if(o.tag){const fs=o.me?16:18;let ty=y-(o.pose=='bat'?1.85:1.6)*k-14;cx.font=`800 ${fs}px "M PLUS Rounded 1c",sans-serif`;const w=cx.measureText(o.tag).width+16,tx=Math.max(w/2+4,Math.min(W-w/2-4,x));const hits=v=>tags.some(q=>Math.abs(q[0]-tx)<(q[2]+w)/2+4&&Math.abs(q[1]-v)<34);if(hits(ty)){const v=y+.1*k+20;if(v<H-16&&!hits(v))ty=v}tags.push([tx,ty,w]);cx.fillStyle=o.me?'#14295a':o.pose=='go'?'#d4202f':'#fff';cx.beginPath();cx.roundRect(tx-w/2,ty-15,w,30,15);cx.fill();cx.strokeStyle=o.me||o.pose=='go'?'#fff':'#d4202f';cx.lineWidth=2;cx.stroke();cx.fillStyle=o.me||o.pose=='go'?'#fff':'#d4202f';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(o.tag,tx,ty+1)}
+ if(o.tag){const fs=o.me?16:18;let ty=y-(o.pose=='bat'?1.85:1.6)*k-14;cx.font=`800 ${fs}px "M PLUS Rounded 1c",sans-serif`;const w=cx.measureText(o.tag).width+16,tx=Math.max(w/2+4,Math.min(W-w/2-4,x));const hits=v=>tags.some(q=>Math.abs(q[0]-tx)<(q[2]+w)/2+4&&Math.abs(q[1]-v)<34);if(hits(ty)){const v=y+.1*k+20;if(v<H-16&&!hits(v))ty=v}tags.push([tx,ty,w]);const rn=o.pose=='go'&&!o.alt;cx.fillStyle=o.me?'#14295a':rn?'#d4202f':'#fff';cx.beginPath();cx.roundRect(tx-w/2,ty-15,w,30,15);cx.fill();cx.strokeStyle=o.me||rn?'#fff':'#3d4a66';cx.lineWidth=2;cx.stroke();cx.fillStyle=o.me||rn?'#fff':'#3d4a66';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(o.tag,tx,ty+1)}
 }
 function ballAt(u){
  if(u==null)return[.25,16,1.0];if(u<-.7)return[.25,16,1.0];if(u<0){const q=mix([0,16],[0,0],1+u/.7);return[...q,1.2-.4*(1+u/.7)]}
@@ -406,9 +414,9 @@ function scene(){tags=[];
  const still=pu==null,hit=pu!=null&&pu>=0;
  for(const n in START){const p=film?lerpPath(sc.P[n].path,Math.max(0,pu)*5.6):n==1?[0,16.5]:START[n],me=st.me==n,b=(0-p[0])*(cam.x-p[0])+((n==2?20:0)-p[1])*(cam.y-p[1])<0;if(!(me&&eye))add(p,()=>fig(p,{pose:film&&pu>.1?'run':n==1&&still?'':'ready',back:b,me,no:b?n:'',tag:me?TX('きみ','きみ','自分'):''}))}
  const mv=(ps,d)=>{const p=lerpPath(ps,d),a=lerpPath(ps,d+.6),c=toCam(p),e=toCam(a);return[p,c[1]>0&&e[1]>0&&e[0]/e[1]<c[0]/c[1]?-1:1]};
- if(hit&&pu>.45&&!film){const[p,dir]=mv(sc.R[0].ps,(pu-.45)*5.4);add(p,()=>fig(p,{foe:1,pose:'go',dir,ph:pu*14}))}
- else{const bp=[-1,.3];add(bp,()=>fig(bp,{foe:1,pose:'bat',swung:hit,back:cam.y<0,tag:still?'バッター':''}))}
- if(st.r){const ps=[BASE[st.r],BASE[st.r+1]],go=hit&&sc.R[1].ps.length>1?Math.max(0,pu-.2)*5.4:0,[q,dir]=mv(go?[...sc.R[1].ps.map((_,i)=>BASE[['H',1,2,3,'H'][st.r+i]])]:ps,go+2);add(q,()=>fig(q,{foe:1,pose:'go',dir,ph:go?pu*14:.9,tag:!film&&(still||pu<0)?'ランナー':''}))}
+ if(hit&&pu>.45&&!film){const[p,dir]=mv(sc.R[0].ps,(pu-.45)*5.4);add(p,()=>fig(p,{foe:1,alt:1,pose:'go',dir,ph:pu*14,tag:'バッター'}))}
+ else{const bp=[-1,.3];add(bp,()=>fig(bp,{foe:1,alt:!film,pose:'bat',swung:hit,back:cam.y<0,tag:film?'':'バッター'}))}
+ if(st.r){const ps=[BASE[st.r],BASE[st.r+1]],go=hit&&sc.R[1].ps.length>1?Math.max(0,pu-.2)*5.4:0,[q,dir]=mv(go?[...sc.R[1].ps.map((_,i)=>BASE[['H',1,2,3,'H'][st.r+i]])]:ps,go+2);add(q,()=>fig(q,{foe:1,pose:'go',dir,ph:go?pu*14:.9,tag:film?'':'ランナー'}))}
  const bl=ballAt(pu);add(bl,()=>{const c=toCam(bl),[x,y]=scr(c),k=cam.f/c[1],r=Math.max(still?3.5:6,.075*k);
   if(hit){cx.lineWidth=r*.8;cx.strokeStyle='#ffffff90';cx.lineCap='round';cx.beginPath();for(let i=8;i>=0;i--){const q=toCam(ballAt(Math.max(0,pu-i*.025)));if(q[1]>.8)cx.lineTo(...scr(q))}cx.stroke();const e=scr([c[0],c[1],0]);cx.fillStyle='#0005';cx.beginPath();cx.ellipse(e[0],e[1],r,r*.35,0,0,7);cx.fill()}
   cx.fillStyle='#fff';cx.strokeStyle='#2b1b13';cx.lineWidth=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.strokeStyle='#d42a38';cx.lineWidth=Math.max(1,r*.16);for(const d of[-1,1]){cx.beginPath();cx.arc(x+d*r*1.15,y,r*.75,d>0?2.2:-.95,d>0?4.08:.95);cx.stroke()}});
@@ -495,7 +503,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(!b.isConnected)$(id)?.focus({preventScroll:true})});
 $('seek').addEventListener('input',e=>{on=false;show();t=e.target.value/1000*sc.T;place()});
 $('svg').addEventListener('click',e=>{
- if(st.quiz&&!st.ans){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('svg').getScreenCTM().inverse());st.ans=[p.x/10,-p.y/10];mark(st.h+st.r,D(st.ans,sc.P[st.me].path.at(-1))<=lv().ok?3:2);shown=true;t=sc.T;ui();return}
+ if(st.quiz&&!st.ans){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('svg').getScreenCTM().inverse());st.ans=[p.x/10,-p.y/10];mark(st.h+st.r,D(st.ans,sc.P[st.me].path.at(-1))<=lv().ok?3:2);shown=true;t=sc.T;ui();
+  const ok=D(st.ans,sc.P[st.me].path.at(-1))<=lv().ok,B=$('big'),h=ok?'<circle cx="50" cy="50" r="36"':'<path d="M20 20L80 80M80 20L20 80"',z='fill="none" stroke-linecap="round"/>';
+  B.style.width=$('svg').clientWidth+'px';B.style.height=$('svg').clientHeight+'px';B.style.color=ok?'#14295a':'#d4202f';
+  B.innerHTML=`<div><svg viewBox="0 0 100 100">${h} stroke="#fff" stroke-width="24" ${z}${h} stroke="${ok?'#14295a':'#d4202f'}" stroke-width="13" ${z}</svg><b>${ok?TX('正解！','せいかい！'):miss(D(st.ans,sc.P[st.me].path.at(-1)))}</b></div>`;
+  B.classList.remove('go');void B.offsetWidth;B.classList.add('go');return}
  const g=e.target.closest('.pl');if(g&&!st.quiz)me(g.dataset.n)});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...st}));
 const boot=d=>{if(d&&HIT[d.h]){Object.assign(st,d,{ans:null});st.lv??=st.lo?0:1}$('speed').textContent=st.slow?'ゆっくり':'ふつう'; 
