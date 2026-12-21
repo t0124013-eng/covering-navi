@@ -426,8 +426,8 @@ function intro(){
  const k={...st},c2=el.getContext('2d'),old=cx;let done=false,t0=0;
  Object.assign(st,{me:0,h:'lc',r:1,quiz:false});sc=build('lc',1);
  const fit=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;el.width=W*d;el.height=H*d};fit();
- const end=()=>{if(done)return;done=true;film=0;cx=old;pu=null;st.me=k.me;st.h=k.h;st.r=k.r;st.quiz=k.quiz;removeEventListener('resize',fit);removeEventListener('keydown',end);el.style.opacity=0;el.style.pointerEvents='none';setTimeout(()=>el.remove(),450)};
- el.addEventListener('pointerdown',end);addEventListener('keydown',end);addEventListener('resize',fit);
+ const end=()=>{if(done)return;done=true;film=0;cx=old;pu=null;st.me=k.me;st.h=k.h;st.r=k.r;st.quiz=k.quiz;removeEventListener('resize',fit);removeEventListener('keydown',end);el.style.opacity=0;setTimeout(()=>el.remove(),450)};
+ el.addEventListener('click',end);addEventListener('keydown',end);addEventListener('resize',fit);
  const cl=(a,b,v)=>Math.max(0,Math.min(1,(v-a)/(b-a))),out=v=>1-(1-v)**3,F=Math.min(W*1.5,H);
  const word=(tx,x,y,fs,fill,line,rot=0,sk=-.2)=>{cx.save();cx.translate(x,y);cx.rotate(rot);cx.transform(1,0,sk,1,0,0);cx.font=`800 ${fs}px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';cx.lineWidth=fs*.2;cx.strokeStyle=line;cx.strokeText(tx,0,0);cx.fillStyle=fill;cx.fillText(tx,0,0);cx.restore()};
  const grade=()=>{cx.globalCompositeOperation='multiply';const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2c4a9a');g.addColorStop(.42,'#b9cdf5');g.addColorStop(1,'#8ea6d8');cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over'};
